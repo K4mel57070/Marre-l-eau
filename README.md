@@ -21,10 +21,10 @@ The GitHub connector lets ChatGPT work with repository contents. It does not exe
 
 See [PILOTS.md](PILOTS.md) for the scope and rationale.
 
-1. Microsoft Playwright MCP — browser automation, only in a disposable browser profile.
-2. Official MCP Fetch server — retrieve public web pages; must block private/internal network destinations.
-3. Filesystem MCP — read-only access to one dedicated, non-sensitive workspace folder.
-4. Context7 — documentation lookup, only after verifying the upstream repository and exact release.
+1. Microsoft Playwright MCP v0.0.86 — headless, isolated, sandboxed browser automation.
+2. Context7 MCP v4.9.3 — technical documentation lookup.
+
+Fetch and filesystem servers are deliberately excluded from the initial config until network and OS-level access restrictions can be enforced.
 
 Git operations are already provided by the connected GitHub integration, so a second Git MCP server is not included. Memory, shell, unrestricted filesystem, and generic command-execution servers are intentionally excluded.
 
