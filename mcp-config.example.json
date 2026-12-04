@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "playwright-isolated": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "@playwright/mcp@0.0.86",
+        "--headless",
+        "--isolated",
+        "--sandbox",
+        "--block-service-workers",
+        "--no-webmcp",
+        "--timeout-action",
+        "10000",
+        "--timeout-navigation",
+        "30000"
+      ]
+    },
+    "context7-docs": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "@upstash/context7-mcp@4.9.3"
+      ]
+    }
+  }
+}
