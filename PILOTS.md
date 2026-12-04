@@ -25,7 +25,7 @@ Controls:
 - Limit response size, content types, redirect count, and request time.
 - No cookies or authenticated browsing by default.
 
-Decision: **candidate for a later restricted pilot**. The Fetch server must be configured with SSRF protections before use.
+Decision: **not enabled in the initial configuration**. The upstream v2.6.0 release includes a Fetch security fix; arbitrary URL fetching remains disabled until outbound allowlisting and SSRF protections are enforced outside the model.
 
 ## 3. Workspace files — official MCP Filesystem server
 Upstream: https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem
@@ -38,7 +38,7 @@ Controls:
 - Never expose the home directory, Downloads, browser profiles, cloud-sync folders, SSH keys, or password stores.
 - Validate path boundaries and reject symlinks escaping the allowed directory.
 
-Decision: **optional later pilot**, read-only first.
+Decision: **not enabled in the initial configuration**. The official server supports filesystem operations; read-only enforcement must be imposed by the OS/container, not merely requested in a prompt.
 
 ## 4. Technical documentation — Upstash Context7
 Upstream: https://github.com/upstash/context7
@@ -50,7 +50,12 @@ Controls:
 - Verify the repository owner, release, license, and package provenance before deployment.
 - No private repository access or credentials by default.
 
-Decision: **candidate**, subject to upstream verification and compatible-host support.
+Decision: **included in the example configuration**, pinned to the latest GitHub release verified on 2026-12-04 (v4.9.3).
+
+## Included in the example configuration
+
+- Playwright MCP v0.0.86 — pinned; launched headless, isolated, sandboxed, with service workers and WebMCP disabled. This is still a browser automation tool and must be treated as high impact.
+- Context7 MCP v4.9.3 — pinned; documentation lookup only.
 
 ## Excluded from initial deployment
 
