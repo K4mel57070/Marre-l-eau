@@ -4,7 +4,8 @@ import { z } from "zod";
 import { integrations } from "./catalog";
 
 interface Env {
-  MCP_ACCESS_TOKEN?: string;
+  CHATGPT_MCP_TOKEN?: string;
+  CLAUDE_MCP_TOKEN?: string;
   APP_ENV?: string;
 }
 
@@ -118,14 +119,22 @@ export default {
       });
     }
 
-    const expected = env.MCP_ACCESS_TOKEN;
-    if (!expected || expected.length < 32) {
-      return json({ error: "Server authentication is not configured. Set MCP_ACCESS_TOKEN to a random secret of at least 32 characters." }, 503);
+    const allowedTokens = [env.CHATGPT_MCP_TOKEN, env.CLAUDE_MCP_TOKEN]
+      .filter((token): token is string => typeof token === "string" && token.length >= 32);
+
+    if (allowedTokens.length === 0) {
+      return json({ error: "Authentication is not configured. Set separate CHATGPT_MCP_TOKEN and CLAUDE_MCP_TOKEN Worker secrets." }, 503);
     }
 
     const authorization = request.headers.get("Authorization") ?? "";
     const match = authorization.match(/^Bearer\s+(.+)$/i);
-    if (!match || !(await equalSecret(match[1], expected))) {
+    let authorized = false;
+    if (match) {
+      const checks = await Promise.all(allowedTokens.map((token) => equalSecret(match[1], token)));
+      authorized = checks.some(Boolean);
+    }
+
+    if (!authorized) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: {
