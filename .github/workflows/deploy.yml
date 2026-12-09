@@ -27,7 +27,7 @@ jobs:
         id: credentials
         shell: bash
         run: |
-          if [[ -n "$CF_TOKEN" && -n "$ACCOUNT_ID" && -n "$CHATGPT_TOKEN" && -n "$CLAUDE_TOKEN" ]]; then
+          if [[ -n "$CF_TOKEN" && -n "$ACCOUNT_ID" && -n "$CLAUDE_TOKEN" ]]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -36,7 +36,6 @@ jobs:
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CHATGPT_TOKEN: ${{ secrets.CHATGPT_MCP_TOKEN }}
           CLAUDE_TOKEN: ${{ secrets.CLAUDE_MCP_TOKEN }}
       - name: Checkout
         if: steps.credentials.outputs.ready == 'true'
@@ -52,13 +51,6 @@ jobs:
       - name: Typecheck
         if: steps.credentials.outputs.ready == 'true'
         run: npm run typecheck
-      - name: Configure ChatGPT MCP secret
-        if: steps.credentials.outputs.ready == 'true'
-        run: printf '%s' "$CHATGPT_MCP_TOKEN" | npx wrangler secret put CHATGPT_MCP_TOKEN
-        env:
-          CHATGPT_MCP_TOKEN: ${{ secrets.CHATGPT_MCP_TOKEN }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       - name: Configure Claude MCP secret
         if: steps.credentials.outputs.ready == 'true'
         run: printf '%s' "$CLAUDE_MCP_TOKEN" | npx wrangler secret put CLAUDE_MCP_TOKEN
