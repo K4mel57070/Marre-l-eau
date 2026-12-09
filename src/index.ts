@@ -39,7 +39,6 @@ function createServer() {
     "system_status",
     {
       description: "Retourne l'état du hub MCP et distingue les outils réellement actifs des intégrations simplement cataloguées.",
-      inputSchema: {}
     },
     async () => ({
       content: [{
