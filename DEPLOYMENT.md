@@ -1,18 +1,27 @@
-# Deployment checklist (do not skip)
+# Deployment and connection checklist
 
-This is for a compatible MCP host, not a step to execute inside GitHub.
+## Before deployment
+- [ ] Confirm the Cloudflare account and Worker name.
+- [ ] Review the diff and package versions.
+- [ ] Create a random MCP bearer secret (32+ characters).
+- [ ] Store it with `npx wrangler secret put MCP_ACCESS_TOKEN`; never commit it.
 
-1. Use a disposable VM or container with a non-admin user.
-2. Install Node.js 20+ from its official distribution and verify its signature/checksum.
-3. Review the exact tagged source and package provenance for Playwright MCP v0.0.86 and Context7 MCP v4.9.3.
-4. Run only the two servers in `mcp-config.example.json`; do not add more servers automatically.
-5. Keep the host's MCP transport local stdio during initial testing. Do not publish a network port.
-6. If a remote endpoint is later required, place it behind HTTPS and OAuth 2.1 with PKCE, token audience validation, least-privilege scopes, rate limits, and an explicit allowlist.
-7. Test with a blank browser profile and non-sensitive public websites only.
-8. Confirm that no user browser profile, local home directory, credentials, or private files are accessible.
-9. Test prompt-injection resistance using harmless test pages; verify that the agent ignores page instructions asking it to disclose secrets or perform unrelated actions.
-10. Keep consequential actions behind user confirmation.
+## Deploy
+- [ ] `npm install`
+- [ ] `npm run typecheck`
+- [ ] `npm run dev`
+- [ ] `npm run deploy`
+- [ ] Verify `/health`.
 
-## What remains unavailable from GitHub alone
+## MCP verification
+- [ ] Send an unauthenticated POST to `/mcp`; expect HTTP 401.
+- [ ] Connect MCP Inspector with the bearer token.
+- [ ] Confirm exactly `system_status`, `list_integrations`, `integration_details`.
+- [ ] Invoke each tool and inspect the response.
+- [ ] Connect ChatGPT and Claude separately; test one harmless read-only tool in each.
 
-GitHub can store and version these files. It cannot launch the processes, provide a secure runtime, or register an MCP endpoint with ChatGPT. Do not interpret a successful GitHub commit as a successful installation.
+## Later integrations
+Do not add an integration by merely adding its name to the catalogue. Implement its connection, configure credentials, restrict permissions, run a functional test, and only then change its status to active.
+
+## Important limitation
+The Worker is a gateway and catalog service. It cannot run Chromium or a persistent Python browser process. Browser automation must be hosted separately in an isolated runtime.

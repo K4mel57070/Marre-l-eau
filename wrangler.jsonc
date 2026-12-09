@@ -2,7 +2,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "marre-l-eau",
   "main": "src/index.ts",
-  "compatibility_date": "2026-12-04",
+  "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true
+  "observability": { "enabled": true },
+  "vars": {
+    "APP_ENV": "production"
+  }
 }

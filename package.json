@@ -1,18 +1,21 @@
 {
-  "name": "marre-leau-mcp",
-  "version": "1.0.0",
+  "name": "marre-leau-mcp-hub",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
     "agents": "0.20.0",
-    "zod": "^4.1.0"
+    "zod": "4.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "4.20261209.0",
+    "typescript": "5.9.3",
     "wrangler": "4.171.0"
   }
 }
