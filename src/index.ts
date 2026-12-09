@@ -172,7 +172,7 @@ export default {
       .filter((token): token is string => typeof token === "string" && token.length >= 32);
 
     if (allowedTokens.length === 0) {
-      return json({ error: "Authentication is not configured. Set separate CHATGPT_MCP_TOKEN and CLAUDE_MCP_TOKEN Worker secrets." }, 503);
+      return json({ error: "Authentication is not configured. Set the CLAUDE_MCP_TOKEN Worker secret (and ChatGPT OAuth will be configured separately)." }, 503);
     }
 
     const authorization = request.headers.get("Authorization") ?? "";
