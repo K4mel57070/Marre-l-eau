@@ -6,6 +6,7 @@ import { integrations } from "./catalog";
 interface Env {
   CHATGPT_MCP_TOKEN?: string;
   CLAUDE_MCP_TOKEN?: string;
+  MCP_MANAGER: DurableObjectNamespace;
   APP_ENV?: string;
 }
 
@@ -29,27 +30,41 @@ async function equalSecret(received: string, expected: string): Promise<boolean>
   return diff === 0;
 }
 
-function createServer() {
+async function callManager(env: Env, path: string, payload: Record<string, unknown>): Promise<unknown> {
+  const id = env.MCP_MANAGER.idFromName("shared");
+  const stub = env.MCP_MANAGER.get(id);
+  const response = await stub.fetch(new Request(`https://mcp-manager.internal${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }));
+  const data = await response.json() as { result?: unknown; error?: string };
+  if (!response.ok) throw new Error(data.error ?? `MCP manager failed with HTTP ${response.status}`);
+  return data.result;
+}
+
+function createServer(env: Env) {
   const server = new McpServer({
     name: "marre-l-eau",
-    version: "2.0.0"
+    version: "2.1.0"
   });
 
   server.registerTool(
     "system_status",
     {
       description: "Retourne l'état du hub MCP et distingue les outils réellement actifs des intégrations simplement cataloguées.",
+      annotations: { readOnlyHint: true }
     },
     async () => ({
       content: [{
         type: "text",
         text: JSON.stringify({
           service: "Marre-l-eau MCP Hub",
-          version: "2.0.0",
+          version: "2.1.0",
           status: "online",
-          active_integrations: [],
+          active_integrations: ["context7"],
           catalogued_integrations: integrations.length,
-          note: "Aucun agent tiers n'est déclaré connecté tant que son raccordement et son test ne sont pas terminés."
+          note: "Context7 est raccordé au gestionnaire MCP persistant; son accès doit encore être validé après déploiement."
         }, null, 2)
       }]
     })
@@ -61,7 +76,8 @@ function createServer() {
       description: "Liste les agents sélectionnés, leur rôle, leur statut réel de préparation, leurs coûts et leurs permissions.",
       inputSchema: {
         status: z.enum(["all", "ready-to-connect", "requires-host", "requires-approval"]).optional()
-      }
+      },
+      annotations: { readOnlyHint: true }
     },
     async ({ status }) => {
       const selected = status && status !== "all"
@@ -77,7 +93,8 @@ function createServer() {
     "integration_details",
     {
       description: "Donne les détails d'une intégration et les précautions à prendre avant son activation.",
-      inputSchema: { id: z.string().min(2).max(64) }
+      inputSchema: { id: z.string().min(2).max(64) },
+      annotations: { readOnlyHint: true }
     },
     async ({ id }) => {
       const item = integrations.find((entry) => entry.id === id);
@@ -91,10 +108,40 @@ function createServer() {
     }
   );
 
+  server.registerTool(
+    "context7_resolve_library",
+    {
+      description: "Trouve l'identifiant Context7 exact d'une bibliothèque afin de consulter sa documentation à jour. Lecture seule.",
+      inputSchema: {
+        libraryName: z.string().min(1).max(200),
+        query: z.string().min(1).max(1000)
+      },
+      annotations: { readOnlyHint: true, openWorldHint: true }
+    },
+    async ({ libraryName, query }) => {
+      const result = await callManager(env, "/resolve", { libraryName, query });
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  server.registerTool(
+    "context7_query_docs",
+    {
+      description: "Interroge Context7 pour obtenir des extraits de documentation technique officielle et récente. Lecture seule.",
+      inputSchema: {
+        libraryId: z.string().min(1).max(300),
+        query: z.string().min(1).max(2000)
+      },
+      annotations: { readOnlyHint: true, openWorldHint: true }
+    },
+    async ({ libraryId, query }) => {
+      const result = await callManager(env, "/query", { libraryId, query });
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
   return server;
 }
-
-const mcpHandler = createMcpHandler(createServer, { route: "/mcp" });
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -106,7 +153,8 @@ export default {
         status: "online",
         mcp_endpoint: "/mcp",
         authentication: "required",
-        version: "2.0.0"
+        version: "2.1.0",
+        integrations: { context7: "implemented-awaiting-deployment-test" }
       });
     }
 
@@ -126,7 +174,7 @@ export default {
     }
 
     const authorization = request.headers.get("Authorization") ?? "";
-    const match = authorization.match(/^Bearer\s+(.+)$/i);
+    const match = authorization.match(/^Bearer\\s+(.+)$/i);
     let authorized = false;
     if (match) {
       const checks = await Promise.all(allowedTokens.map((token) => equalSecret(match[1], token)));
@@ -143,6 +191,7 @@ export default {
       });
     }
 
+    const mcpHandler = createMcpHandler(() => createServer(env), { route: "/mcp" });
     return mcpHandler(request, env, {} as ExecutionContext);
   }
 };
