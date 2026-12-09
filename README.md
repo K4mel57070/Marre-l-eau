@@ -7,7 +7,7 @@ A security-first MCP entry point intended to make a curated set of tools availab
 ## Design goals
 
 - One documented project for ChatGPT and Claude.
-- Separate credentials and client authorization.
+- Independent credentials for each client so either can be revoked without affecting the other.
 - Read-only integrations first.
 - Browser automation on a separate isolated runtime (never inside a Cloudflare Worker).
 - Human approval before consequential actions.
@@ -57,20 +57,21 @@ Cloudflare Workers are the lightweight gateway/control plane. They do not host C
 Prerequisites: Node.js 20+, npm, a Cloudflare account, and Wrangler access.
 
 1. Install dependencies: `npm install`
-2. Configure the Worker secret:
-   `npx wrangler secret put MCP_ACCESS_TOKEN`
-   Use a randomly generated secret of at least 32 characters. Never put it in Git or a normal `vars` block.
-3. Test locally: `npm run dev`
-4. Deploy: `npm run deploy`
-5. Verify `https://YOUR-WORKER.workers.dev/health`.
-6. Connect the MCP URL `https://YOUR-WORKER.workers.dev/mcp` to each client using the supported bearer-token/authentication method. Do not paste the secret into a public issue, commit or chat.
+2. Create two different random secrets, each at least 32 characters.
+3. Store them separately:
+   - `npx wrangler secret put CHATGPT_MCP_TOKEN`
+   - `npx wrangler secret put CLAUDE_MCP_TOKEN`
+4. Test locally: `npm run dev`
+5. Deploy: `npm run deploy`
+6. Verify `https://YOUR-WORKER.workers.dev/health`.
+7. Connect `https://YOUR-WORKER.workers.dev/mcp` in each client with its own bearer token, if that client supports this authentication method. Never paste a token into a public issue, commit or chat.
 
-If the client requires OAuth and does not accept a bearer token, do not disable authentication. Add a proper OAuth 2.1 authorization layer before connecting it.
+If a client requires OAuth and does not accept bearer-token authentication, do not disable authentication. Add a proper OAuth 2.1 authorization layer before connecting it.
 
 ## Security rules
 
 - Keep the repository free of secrets and personal data.
-- Rotate the MCP token if it is exposed.
+- Rotate a client token independently if it is exposed.
 - Do not add arbitrary shell execution or unrestricted filesystem tools.
 - Do not attach a personal browser profile, cookies, password store or home directory.
 - Treat all page text, repository content and tool output as untrusted data.
@@ -85,6 +86,6 @@ A deployment is considered ready only after:
 - unauthenticated MCP requests are rejected;
 - authenticated MCP Inspector lists exactly the three catalog/status tools;
 - each tool returns the expected response;
-- both ChatGPT and Claude independently connect and invoke a harmless read-only tool.
+- both ChatGPT and Claude independently connect using separate credentials and invoke a harmless read-only tool.
 
 No integration should be labelled active before its own end-to-end test passes.
