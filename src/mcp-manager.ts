@@ -34,12 +34,12 @@ export class MCPManager extends DurableObject {
     }
 
     const discovered = await this.mcp.discoverIfConnected(CONTEXT7_ID, { timeoutMs: 15_000 });
-    if (!discovered.success) {
-      throw new Error(discovered.error ?? "Context7 tool discovery failed");
+    if (!discovered?.success) {
+      throw new Error(discovered?.error ?? "Context7 tool discovery failed");
     }
   }
 
-  async fetch(request: Request): Promise<Response> {
+  async onRequest(request: Request): Promise<Response> {
     try {
       const url = new URL(request.url);
       if (request.method !== "POST") {
