@@ -31,7 +31,7 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Deployment skipped. Configure the three repository secrets and the Cloudflare account variable in Settings → Secrets and variables → Actions."
+            echo "::notice::Deployment skipped. Configure the two repository secrets and the Cloudflare account variable in Settings → Secrets and variables → Actions."
           fi
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
