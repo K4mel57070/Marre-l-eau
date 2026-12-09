@@ -3,8 +3,9 @@
 ## Before deployment
 - [ ] Confirm the Cloudflare account and Worker name.
 - [ ] Review the diff and package versions.
-- [ ] Create a random MCP bearer secret (32+ characters).
-- [ ] Store it with `npx wrangler secret put MCP_ACCESS_TOKEN`; never commit it.
+- [ ] Generate two different random secrets, each 32+ characters.
+- [ ] Store them using `npx wrangler secret put CHATGPT_MCP_TOKEN` and `npx wrangler secret put CLAUDE_MCP_TOKEN`.
+- [ ] Never commit either secret.
 
 ## Deploy
 - [ ] `npm install`
@@ -15,10 +16,10 @@
 
 ## MCP verification
 - [ ] Send an unauthenticated POST to `/mcp`; expect HTTP 401.
-- [ ] Connect MCP Inspector with the bearer token.
+- [ ] Connect MCP Inspector with a test bearer token.
 - [ ] Confirm exactly `system_status`, `list_integrations`, `integration_details`.
 - [ ] Invoke each tool and inspect the response.
-- [ ] Connect ChatGPT and Claude separately; test one harmless read-only tool in each.
+- [ ] Connect ChatGPT with its own token and Claude with its own token; test one harmless read-only tool in each.
 
 ## Later integrations
 Do not add an integration by merely adding its name to the catalogue. Implement its connection, configure credentials, restrict permissions, run a functional test, and only then change its status to active.
