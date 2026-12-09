@@ -146,7 +146,7 @@ function createServer(env: Env) {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname === "/" || url.pathname === "/health") {
@@ -194,6 +194,6 @@ export default {
     }
 
     const mcpHandler = createMcpHandler(() => createServer(env), { route: "/mcp" });
-    return mcpHandler(request, env, {} as ExecutionContext);
+    return mcpHandler(request, env, ctx);
   }
 };
