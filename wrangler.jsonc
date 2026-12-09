@@ -3,9 +3,29 @@
   "name": "marre-l-eau",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-09",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "observability": {
+    "enabled": true
+  },
   "vars": {
     "APP_ENV": "production"
-  }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MCP_MANAGER",
+        "class_name": "MCPManager"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "MCPManager"
+      ]
+    }
+  ]
 }
