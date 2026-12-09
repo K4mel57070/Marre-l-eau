@@ -20,33 +20,54 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CHATGPT_MCP_TOKEN != '' && secrets.CLAUDE_MCP_TOKEN != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' }}
     name: Deploy production Worker
     runs-on: ubuntu-latest
     steps:
+      - name: Check deployment credentials
+        id: credentials
+        shell: bash
+        run: |
+          if [[ -n "$CF_TOKEN" && -n "$ACCOUNT_ID" && -n "$CHATGPT_TOKEN" && -n "$CLAUDE_TOKEN" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deployment skipped. Configure the three repository secrets and the Cloudflare account variable in Settings → Secrets and variables → Actions."
+          fi
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CHATGPT_TOKEN: ${{ secrets.CHATGPT_MCP_TOKEN }}
+          CLAUDE_TOKEN: ${{ secrets.CLAUDE_MCP_TOKEN }}
       - name: Checkout
+        if: steps.credentials.outputs.ready == 'true'
         uses: actions/checkout@v4
       - name: Setup Node.js
+        if: steps.credentials.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install dependencies
+        if: steps.credentials.outputs.ready == 'true'
         run: npm install --ignore-scripts
       - name: Typecheck
+        if: steps.credentials.outputs.ready == 'true'
         run: npm run typecheck
       - name: Configure ChatGPT MCP secret
+        if: steps.credentials.outputs.ready == 'true'
         run: printf '%s' "$CHATGPT_MCP_TOKEN" | npx wrangler secret put CHATGPT_MCP_TOKEN
         env:
           CHATGPT_MCP_TOKEN: ${{ secrets.CHATGPT_MCP_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       - name: Configure Claude MCP secret
+        if: steps.credentials.outputs.ready == 'true'
         run: printf '%s' "$CLAUDE_MCP_TOKEN" | npx wrangler secret put CLAUDE_MCP_TOKEN
         env:
           CLAUDE_MCP_TOKEN: ${{ secrets.CLAUDE_MCP_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       - name: Deploy
+        if: steps.credentials.outputs.ready == 'true'
         run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
