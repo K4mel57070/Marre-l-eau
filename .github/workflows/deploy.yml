@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' }}
     name: Deploy production Worker
     runs-on: ubuntu-latest
     steps:
