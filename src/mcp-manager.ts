@@ -39,6 +39,36 @@ export class MCPManager extends DurableObject {
     }
   }
 
+  async fetch(request: Request): Promise<Response> {
+    try {
+      const url = new URL(request.url);
+      if (request.method !== "POST") {
+        return Response.json({ error: "Method not allowed" }, { status: 405 });
+      }
+      const payload = await request.json() as Record<string, unknown>;
+      if (url.pathname === "/resolve") {
+        const libraryName = String(payload.libraryName ?? "");
+        const query = String(payload.query ?? "");
+        if (!libraryName || !query || libraryName.length > 200 || query.length > 1000) {
+          return Response.json({ error: "Invalid Context7 resolve input" }, { status: 400 });
+        }
+        return Response.json({ result: await this.resolveLibrary(libraryName, query) });
+      }
+      if (url.pathname === "/query") {
+        const libraryId = String(payload.libraryId ?? "");
+        const query = String(payload.query ?? "");
+        if (!libraryId || !query || libraryId.length > 300 || query.length > 2000) {
+          return Response.json({ error: "Invalid Context7 query input" }, { status: 400 });
+        }
+        return Response.json({ result: await this.queryDocs(libraryId, query) });
+      }
+      return Response.json({ error: "Not found" }, { status: 404 });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown MCP manager error";
+      return Response.json({ error: message }, { status: 502 });
+    }
+  }
+
   async resolveLibrary(libraryName: string, query: string): Promise<unknown> {
     await this.ensureContext7();
     return this.mcp.callTool({
