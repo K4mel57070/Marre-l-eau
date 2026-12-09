@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 import { integrations } from "./catalog";
+export { MCPManager } from "./mcp-manager";
 
 interface Env {
   CHATGPT_MCP_TOKEN?: string;
@@ -62,9 +63,10 @@ function createServer(env: Env) {
           service: "Marre-l-eau MCP Hub",
           version: "2.1.0",
           status: "online",
-          active_integrations: ["context7"],
+          active_integrations: [],
+          implemented_integrations: ["context7"],
           catalogued_integrations: integrations.length,
-          note: "Context7 est raccordé au gestionnaire MCP persistant; son accès doit encore être validé après déploiement."
+          note: "Context7 est implémenté dans le code, mais ne sera déclaré actif qu’après le déploiement et le test de bout en bout."
         }, null, 2)
       }]
     })
