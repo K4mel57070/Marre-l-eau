@@ -2,7 +2,7 @@
 
 A security-first MCP entry point intended to make a curated set of tools available to compatible clients such as ChatGPT and Claude.
 
-**Important:** this repository is the source code and integration plan. A GitHub commit is not an installation. The current Worker exposes three read-only catalog/status tools. Third-party integrations are not connected yet.
+**Important:** a GitHub commit is not a deployment. The Worker now includes a persistent Context7 client and two documentation tools, but they remain unverified until deployed and tested end to end.
 
 ## Design goals
 
@@ -19,11 +19,13 @@ A security-first MCP entry point intended to make a curated set of tools availab
 The Worker exposes an authenticated Streamable HTTP MCP endpoint at `/mcp` and public health metadata at `/health`.
 
 MCP tools currently implemented:
-- `system_status` — reports what is actually active.
-- `list_integrations` — lists the reviewed integration catalogue and their current readiness.
-- `integration_details` — returns the requirements and safety boundary for one integration.
+- `system_status` — reports verified and pending integrations.
+- `list_integrations` — lists the reviewed integration catalogue and readiness.
+- `integration_details` — returns integration requirements and safety boundaries.
+- `context7_resolve_library` — resolves a library to its Context7 identifier.
+- `context7_query_docs` — retrieves current technical documentation through Context7.
 
-These are catalog/status tools, not the third-party agents themselves.
+Context7 is implemented through a persistent Durable Object MCP client. It is not marked active until its live connection passes a post-deployment test.
 
 ## Selected integrations
 
@@ -41,32 +43,22 @@ Avoid running overlapping browser agents by default. Playwright and Browser Use 
 ## Architecture
 
 ```text
-ChatGPT MCP client ─┐
-                    ├── authenticated MCP endpoint (Cloudflare Worker)
-Claude MCP client ──┘             │
-                                  ├── status/catalog tools (implemented)
-                                  ├── Context7 (next connector)
-                                  ├── GitHub MCP (next connector)
-                                  └── isolated browser host (later stage)
+Claude remote MCP connector ──┐
+                               ├── authenticated MCP endpoint (Cloudflare Worker)
+ChatGPT MCP connector ─────────┘             │
+                                             ├── status/catalog tools
+                                             ├── Context7 MCP client (Durable Object)
+                                             ├── GitHub MCP (next connector)
+                                             └── isolated browser host (later stage)
 ```
 
 Cloudflare Workers are the lightweight gateway/control plane. They do not host Chromium or a persistent Python browser process. Browser automation requires a separate container or managed browser service.
 
 ## Deploy
 
-Prerequisites: Node.js 20+, npm, a Cloudflare account, and Wrangler access.
+GitHub Actions now performs the TypeScript check and can deploy to Cloudflare after the one-time credentials are added. Follow [DEPLOYMENT.md](DEPLOYMENT.md).
 
-1. Install dependencies: `npm install`
-2. Create two different random secrets, each at least 32 characters.
-3. Store them separately:
-   - `npx wrangler secret put CHATGPT_MCP_TOKEN`
-   - `npx wrangler secret put CLAUDE_MCP_TOKEN`
-4. Test locally: `npm run dev`
-5. Deploy: `npm run deploy`
-6. Verify `https://YOUR-WORKER.workers.dev/health`.
-7. Connect `https://YOUR-WORKER.workers.dev/mcp` in each client with its own bearer token, if that client supports this authentication method. Never paste a token into a public issue, commit or chat.
-
-If a client requires OAuth and does not accept bearer-token authentication, do not disable authentication. Add a proper OAuth 2.1 authorization layer before connecting it.
+The first usable client target is Claude: its custom connector accepts a Bearer API key. ChatGPT custom MCP connections require a supported ChatGPT plan and OAuth-compatible authentication; this repository does not yet include the OAuth layer.
 
 ## Security rules
 
@@ -84,8 +76,8 @@ If a client requires OAuth and does not accept bearer-token authentication, do n
 A deployment is considered ready only after:
 - health endpoint returns the expected service/version;
 - unauthenticated MCP requests are rejected;
-- authenticated MCP Inspector lists exactly the three catalog/status tools;
+- authenticated MCP Inspector lists the three status/catalog tools and both Context7 tools;
 - each tool returns the expected response;
-- both ChatGPT and Claude independently connect using separate credentials and invoke a harmless read-only tool.
+- Claude connects with its API key and invokes a harmless read-only tool; ChatGPT is verified only after OAuth is implemented and the account supports custom MCP.
 
 No integration should be labelled active before its own end-to-end test passes.
