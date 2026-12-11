@@ -176,7 +176,7 @@ export default {
     }
 
     const authorization = request.headers.get("Authorization") ?? "";
-    const match = authorization.match(/^Bearer\\s+(.+)$/i);
+    const match = authorization.match(/^Bearer\s+(.+)$/i);
     let authorized = false;
     if (match) {
       const checks = await Promise.all(allowedTokens.map((token) => equalSecret(match[1], token)));
