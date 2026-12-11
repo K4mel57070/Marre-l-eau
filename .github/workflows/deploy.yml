@@ -31,11 +31,12 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Deployment skipped. Configure the two repository secrets and the Cloudflare account variable in Settings → Secrets and variables → Actions."
+            echo "::error::Deployment blocked. Configure CLOUDFLARE_API_TOKEN and CLAUDE_MCP_TOKEN as repository secrets, and CLOUDFLARE_ACCOUNT_ID as a repository secret or variable in Settings → Secrets and variables → Actions."
+            exit 1
           fi
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
           CLAUDE_TOKEN: ${{ secrets.CLAUDE_MCP_TOKEN }}
       - name: Checkout
         if: steps.credentials.outputs.ready == 'true'
