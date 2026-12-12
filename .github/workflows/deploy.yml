@@ -51,6 +51,7 @@ jobs:
       - name: Typecheck
         if: steps.credentials.outputs.ready == 'true'
         run: npm run typecheck
+      # Sync the latest GitHub Claude token into the Worker on every deployment.
       - name: Configure Claude MCP secret
         if: steps.credentials.outputs.ready == 'true'
         run: printf '%s' "$CLAUDE_MCP_TOKEN" | npx wrangler secret put CLAUDE_MCP_TOKEN
