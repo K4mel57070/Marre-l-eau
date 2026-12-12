@@ -63,10 +63,10 @@ function createServer(env: Env) {
           service: "Marre-l-eau MCP Hub",
           version: "2.1.0",
           status: "online",
-          active_integrations: [],
+          active_integrations: ["context7"],
           implemented_integrations: ["context7"],
           catalogued_integrations: integrations.length,
-          note: "Context7 est implémenté dans le code, mais ne sera déclaré actif qu’après le déploiement et le test de bout en bout."
+          note: "Context7 a réussi un test de bout en bout depuis Claude : résolution d’une bibliothèque et récupération de documentation."
         }, null, 2)
       }]
     })
@@ -77,7 +77,7 @@ function createServer(env: Env) {
     {
       description: "Liste les agents sélectionnés, leur rôle, leur statut réel de préparation, leurs coûts et leurs permissions.",
       inputSchema: {
-        status: z.enum(["all", "ready-to-connect", "requires-host", "requires-approval"]).optional()
+        status: z.enum(["all", "active", "ready-to-connect", "requires-host", "requires-approval"]).optional()
       },
       annotations: { readOnlyHint: true }
     },
@@ -156,7 +156,7 @@ export default {
         mcp_endpoint: "/mcp",
         authentication: "required",
         version: "2.1.0",
-        integrations: { context7: "implemented-awaiting-deployment-test" }
+        integrations: { context7: "active-e2e-verified" }
       });
     }
 
