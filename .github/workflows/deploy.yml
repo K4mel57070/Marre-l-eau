@@ -22,6 +22,7 @@ jobs:
   deploy:
     name: Deploy production Worker
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check deployment credentials
         id: credentials
