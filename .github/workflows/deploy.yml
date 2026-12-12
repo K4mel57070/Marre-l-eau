@@ -27,16 +27,15 @@ jobs:
         id: credentials
         shell: bash
         run: |
-          if [[ -n "$CF_TOKEN" && -n "$ACCOUNT_ID" && -n "$CLAUDE_TOKEN" ]]; then
+          if [[ -n "$CF_TOKEN" && -n "$CLAUDE_TOKEN" ]]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::error::Deployment blocked. Configure CLOUDFLARE_API_TOKEN and CLAUDE_MCP_TOKEN as repository secrets, and CLOUDFLARE_ACCOUNT_ID as a repository secret or variable in Settings → Secrets and variables → Actions."
+            echo "::error::Deployment blocked. Configure CLOUDFLARE_API_TOKEN and CLAUDE_MCP_TOKEN as repository secrets in Settings → Secrets and variables → Actions."
             exit 1
           fi
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
           CLAUDE_TOKEN: ${{ secrets.CLAUDE_MCP_TOKEN }}
       - name: Checkout
         if: steps.credentials.outputs.ready == 'true'
@@ -58,10 +57,8 @@ jobs:
         env:
           CLAUDE_MCP_TOKEN: ${{ secrets.CLAUDE_MCP_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
       - name: Deploy
         if: steps.credentials.outputs.ready == 'true'
         run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
