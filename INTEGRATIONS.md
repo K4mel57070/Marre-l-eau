@@ -1,13 +1,14 @@
 # Integration roadmap
 
 Status definitions:
+- **Active**: connected and verified end to end in Claude.
 - **Ready to connect**: upstream MCP endpoint exists; connection/auth still needs to be configured and tested.
 - **Requires host**: needs an isolated runtime beyond a Cloudflare Worker.
 - **Requires approval**: cost, credentials or broader permissions must be reviewed first.
 
 | Integration | Role | Status | Official project / endpoint |
 |---|---|---|---|
-| Context7 | Current technical documentation | Ready to connect | https://github.com/upstash/context7 — https://mcp.context7.com/mcp |
+| Context7 | Current technical documentation | Active | https://github.com/upstash/context7 — https://mcp.context7.com/mcp |
 | GitHub MCP | Repository and development operations | Ready to connect | https://github.com/github/github-mcp-server — https://api.githubcopilot.com/mcp/ |
 | Playwright MCP | Browser automation and UI testing | Requires host | https://github.com/microsoft/playwright-mcp |
 | Browser Use | Autonomous multi-step browser tasks | Requires approval | https://github.com/browser-use/browser-use |
@@ -19,7 +20,7 @@ Status definitions:
 ## Connection order
 
 ### Phase 1 — documentation and code
-- Connect Context7 with read-only access.
+- Context7 is connected to Claude and verified read-only.
 - Connect GitHub MCP with the narrowest repository permissions possible.
 - Avoid duplicate GitHub tools if a client already has an equivalent native integration.
 
