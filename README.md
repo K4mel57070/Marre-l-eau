@@ -2,7 +2,7 @@
 
 A security-first MCP entry point intended to make a curated set of tools available to compatible clients such as ChatGPT and Claude.
 
-**Important:** a GitHub commit is not a deployment. The Worker now includes a persistent Context7 client and two documentation tools, but they remain unverified until deployed and tested end to end.
+**Deployment status:** the Worker is deployed, and Claude has successfully called both Context7 tools: `context7_resolve_library` and `context7_query_docs`. This confirms the live MCP connection for Context7. The public `/health` route and unauthenticated rejection have not been independently checked from this environment.
 
 ## Design goals
 
@@ -25,7 +25,7 @@ MCP tools currently implemented:
 - `context7_resolve_library` — resolves a library to its Context7 identifier.
 - `context7_query_docs` — retrieves current technical documentation through Context7.
 
-Context7 is implemented through a persistent Durable Object MCP client. It is not marked active until its live connection passes a post-deployment test.
+Context7 is active through a persistent Durable Object MCP client. Claude successfully resolved React to `/reactjs/react.dev` and retrieved the official `useState` documentation.
 
 ## Selected integrations
 
