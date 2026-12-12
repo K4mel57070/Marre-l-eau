@@ -1,13 +1,13 @@
-export type IntegrationStatus = "ready-to-connect" | "requires-host" | "requires-approval";
+export type IntegrationStatus = "active" | "ready-to-connect" | "requires-host" | "requires-approval";
 
 export const integrations = [
   {
     id: "context7",
     name: "Context7",
     purpose: "Documentation technique officielle et à jour pour les bibliothèques et frameworks.",
-    status: "ready-to-connect",
+    status: "active",
     upstream: "https://mcp.context7.com/mcp",
-    cost: "Vérifier les conditions et limites du service avant activation.",
+    cost: "Les conditions et limites du service Context7 s’appliquent.",
     permissions: "Lecture seule."
   },
   {
